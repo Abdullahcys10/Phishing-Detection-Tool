@@ -1,0 +1,94 @@
+[data-testid="stAppViewContainer"] {
+    background-image: radial-gradient(ellipse at 34% 0%, #172745 0, transparent 47rem);
+}
+
+[data-testid="stHeader"] {
+    background: transparent;
+}
+
+[data-testid="stMainBlockContainer"] {
+    max-width: 64rem;
+    padding: clamp(3.3rem, 8vw, 5rem) clamp(1rem, 4vw, 2.5rem) 3rem;
+}
+
+.st-key-intro {
+    margin-bottom: 0.55rem;
+}
+
+.st-key-intro [data-testid="stCaptionContainer"] p {
+    color: #92bcf7;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.st-key-intro h1 {
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    padding: 0;
+}
+
+.st-key-intro [data-testid="stMarkdownContainer"] p {
+    color: #bac9de;
+    font-size: 1.0625rem;
+}
+
+.st-key-url-card,
+.st-key-risk-scale,
+[class*="st-key-result-"],
+[class*="st-key-rule-"] {
+    background: #101b2d;
+    border-radius: 0.75rem;
+}
+
+.st-key-url-card [data-testid="stForm"] {
+    padding: 0.15rem 0;
+}
+
+.st-key-url-card [data-testid="stTextInput"] input {
+    font-size: 1rem;
+}
+
+.st-key-url-card button[kind="primary"] {
+    color: #091729;
+    font-weight: 650;
+}
+
+.st-key-result-green {
+    --risk-accent: #53d6ad;
+}
+
+.st-key-result-orange {
+    --risk-accent: #ffb66f;
+}
+
+.st-key-result-red {
+    --risk-accent: #ff8290;
+}
+
+[class*="st-key-result-"] {
+    box-shadow: inset 3px 0 var(--risk-accent);
+}
+
+[class*="st-key-result-"] [data-testid="stProgressBarTrack"] > div {
+    background-color: var(--risk-accent);
+}
+
+[class*="st-key-result-"] [data-testid="stMetricValue"] {
+    font-variant-numeric: tabular-nums;
+}
+
+[class*="st-key-rule-"] [data-testid="stHorizontalBlock"] [data-testid="stText"] {
+    font-weight: 650;
+}
+
+[data-testid="stText"] {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 36rem) {
+    [data-testid="stMainBlockContainer"] {
+        padding-inline: 1rem;
+    }
+}

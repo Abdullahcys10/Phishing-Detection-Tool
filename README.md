@@ -1,6 +1,6 @@
 # Python-Based Phishing URL Detection Tool
 
-This CYS 502 Network Security project uses eight URL heuristics to produce an explainable risk score. The Phase 2 engine analyzes the submitted text entirely offline, using a bundled Public Suffix List snapshot for domain boundaries.
+This CYS 502 Network Security project uses eight URL heuristics to produce an explainable risk score. The Streamlit dashboard and command-line interface use the same offline engine and bundled Public Suffix List snapshot.
 
 ## Installation
 
@@ -11,9 +11,21 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Phase 2 uses `idna` for hostname normalization, `tldextract` for domain extraction, and `pytest` for tests. The existing requirements file also contains dependencies for future phases.
+The pinned requirements include Streamlit for the dashboard, `idna` and `tldextract` for the engine, and `pytest` for the test suite.
 
-## Usage
+## Streamlit dashboard
+
+From the project directory, run the following command in PowerShell.
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Open the local address printed by Streamlit, normally `http://127.0.0.1:8501`. Enter an explicit HTTP or HTTPS URL and select **Analyze URL**. The result includes the score, risk classification, and explanations for the triggered rules. Expand **Detailed analysis** to inspect the parsed host, path, and query parameters. Select **Clear** to reset the input and the current result or error.
+
+The dashboard listens on loopback by default. Streamlit usage statistics are disabled. The app renders URL and query values as literal text and analyzes them offline. Even a Low Risk URL can be unsafe.
+
+## Command-line and Python usage
 
 Pass a quoted URL with an explicit `http://` or `https://` scheme to print the analysis as JSON.
 
@@ -42,8 +54,9 @@ A valid URL has `error` set to `null` in JSON and `rules_checked` set to `8`. An
 ## Engine architecture
 
 - `url_features.py` validates the scheme, authority, hostname, and port, then extracts normalized features. Domain extraction uses the bundled suffix snapshot with private suffix entries, so hosting tenants are treated as separate domains. When a multi-label hostname has no suffix match, keyword and depth checks treat the final label as the suffix and the preceding label as the domain label.
-- `detector.py` runs a separate function for each rule. Each triggered rule returns its ID, name, weight, and explanation. `analyze_url()` assembles the result for Python callers, the CLI, and future UI integration.
+- `detector.py` runs a separate function for each rule. Each triggered rule returns its ID, name, weight, and explanation. `analyze_url()` assembles the result for the dashboard, CLI, and Python callers.
 - `config.py` holds rule weights, thresholds, keywords, and brand reference domains.
+- `app.py` calls `analyze_url()` and presents the result with Streamlit widgets. The local theme and styles are in `.streamlit/`.
 
 ## Detection rules
 
@@ -78,7 +91,7 @@ A brand match alone contributes 20 points and falls in the Low Risk band. Treat 
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-The suite checks parsing, each rule, benign keyword and encoding patterns, combined scores, classification boundaries, and CLI output. It also verifies that a fresh process can parse a domain with DNS and network calls blocked and suffix caching disabled.
+The suite checks parsing, each rule, benign keyword and encoding patterns, combined scores, classification boundaries, and CLI output. It verifies that a fresh process can parse a domain with DNS and network calls blocked and suffix caching disabled. The Streamlit AppTest tests exercise form submission, engine integration, result rendering, errors, and reset.
 
 ## Known limitations
 
