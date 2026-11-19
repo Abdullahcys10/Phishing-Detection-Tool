@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local evaluation inputs and reproducible output artifacts
+/datasets/raw/
+/results/evaluation/

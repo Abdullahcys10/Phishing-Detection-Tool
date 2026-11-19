@@ -1,11 +1,12 @@
 from pathlib import Path
+import socket
 from unittest.mock import Mock
 
 import pytest
 from streamlit.testing.v1 import AppTest
 
 import config
-import detector
+import detector_phase4d as detector
 
 
 @pytest.fixture
@@ -23,22 +24,59 @@ def _click(app, label):
 
 
 def _submit(app, url):
-    app.text_input(key="url_input").input(url)
+    app.text_input[0].input(url)
     _click(app, "Analyze URL")
 
 
 def test_dashboard_starts_with_a_url_form_and_no_analysis(dashboard):
     assert dashboard.title[0].value == "Phishing URL Detection Tool"
-    assert dashboard.text_input(key="url_input").value == ""
+    assert any("Phase 4D" in caption.value for caption in dashboard.caption)
+    assert dashboard.text_input[0].value == ""
     assert [button.label for button in dashboard.button] == ["Analyze URL", "Clear"]
     assert not dashboard.metric
     assert not dashboard.error
+
+
+def test_dashboard_submission_works_with_external_network_blocked(monkeypatch):
+    attempts = []
+
+    def require_local(host):
+        if host not in {"localhost", "127.0.0.1", "::1"}:
+            attempts.append(host)
+            raise AssertionError("Unexpected outbound network operation")
+
+    resolve = socket.getaddrinfo
+
+    def local_resolve(host, *args, **kwargs):
+        require_local(host)
+        return resolve(host, *args, **kwargs)
+
+    def local_connection(method):
+        def connect(sock, address):
+            # Windows asyncio implements its wake-up socket pair over loopback.
+            if sock.family in (socket.AF_INET, socket.AF_INET6):
+                require_local(address[0])
+            return method(sock, address)
+        return connect
+
+    monkeypatch.setattr(socket, "getaddrinfo", local_resolve)
+    for method in ("connect", "connect_ex"):
+        monkeypatch.setattr(socket.socket, method, local_connection(getattr(socket.socket, method)))
+    app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py")).run()
+    _submit(app, "http://name@a1b2.org/")
+    assert app.metric[0].value == "60/100"
+    assert app.session_state["analysis"]["risk_level"] == "High Risk"
+    _submit(app, "https://")
+    assert app.error and not app.metric
+    assert attempts == []
 
 
 @pytest.mark.parametrize(
     ("url", "color"),
     [
         ("https://example.com/", "green"),
+        ("https://a1b2.example.com/", "green"),
+        ("https://a1b2.org/", "orange"),
         ("http://paypal-login-verify.example/account/password", "orange"),
         ("http://example.org@192.0.2.1/verify/account", "red"),
     ],
@@ -142,14 +180,36 @@ def test_invalid_submission_replaces_an_existing_score(dashboard):
 @pytest.mark.parametrize("url", ["https://example.com/", "example.com"])
 def test_clear_resets_the_input_and_result_or_error(dashboard, url):
     _submit(dashboard, url)
-    dashboard.text_input(key="url_input").input("https://example.net/")
+    previous_key = dashboard.text_input[0].key
+    dashboard.text_input[0].input("https://example.net/")
 
     _click(dashboard, "Clear")
 
-    assert dashboard.text_input(key="url_input").value == ""
+    assert dashboard.text_input[0].value == ""
+    assert dashboard.text_input[0].key != previous_key
     assert not dashboard.metric
     assert not dashboard.error
     assert "analysis" not in dashboard.session_state
+
+
+def test_repeated_submissions_after_clear_use_only_the_new_input(dashboard):
+    for url in ("http://name@a1b2.org/", "https://", "https://example.org/help"):
+        expected = detector.analyze_url(url)
+        _submit(dashboard, url)
+        assert dashboard.session_state["analysis"] == expected
+        if expected["error"]:
+            assert [error.value for error in dashboard.error] == [expected["error"]]
+            assert not dashboard.metric
+        else:
+            assert dashboard.code[0].value == url
+            assert dashboard.metric[0].value == f"{expected['risk_score']}/100"
+            assert not dashboard.error
+
+        _click(dashboard, "Clear")
+        assert dashboard.text_input[0].value == ""
+        assert "analysis" not in dashboard.session_state
+        assert not dashboard.metric and not dashboard.error and not dashboard.code
+        assert any(heading.value == "Risk scale" for heading in dashboard.subheader)
 
 
 def test_submitted_markup_and_url_values_are_rendered_literally(dashboard):

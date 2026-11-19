@@ -7,7 +7,7 @@ from typing import Literal
 import streamlit as st
 
 from config import HIGH_RISK_SCORE_THRESHOLD, MAX_RISK_SCORE, SUSPICIOUS_SCORE_THRESHOLD
-from detector import URLAnalysis, analyze_url
+from detector_phase4d import URLAnalysis, analyze_url
 
 
 _TITLE = "Phishing URL Detection Tool"
@@ -21,7 +21,8 @@ _LOW_RISK_NOTE = "Even a Low Risk URL can be unsafe."
 
 
 def _clear() -> None:
-    st.session_state["url_input"] = ""
+    # A new widget identity also clears the browser's form-local text buffer.
+    st.session_state["input_revision"] = st.session_state.get("input_revision", 0) + 1
     st.session_state.pop("analysis", None)
 
 
@@ -114,7 +115,7 @@ def main() -> None:
     st.html(_STYLESHEET)
 
     with st.container(key="intro"):
-        st.caption("OFFLINE ANALYSIS")
+        st.caption("Phase 4D · Final engine · Offline analysis")
         st.title(_TITLE, anchor=False)
         st.markdown("Check a URL for phishing indicators with explainable, rule-based analysis.")
 
@@ -122,7 +123,7 @@ def main() -> None:
         with st.form("url-analysis", border=False):
             url = st.text_input(
                 "URL to analyze",
-                key="url_input",
+                key=f"url_input_{st.session_state.get('input_revision', 0)}",
                 placeholder="https://example.com/path",
                 autocomplete="off",
             )

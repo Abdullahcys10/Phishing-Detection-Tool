@@ -33,7 +33,7 @@ def test_ordinary_https_has_zero_risk_and_serializable_features():
         "risk_score": 0,
         "risk_level": "Low Risk",
         "triggered_rules": [],
-        "rules_checked": 8,
+        "rules_checked": 9,
         "error": None,
     }
     assert json.loads(json.dumps(result)) == result
@@ -234,7 +234,7 @@ def test_combined_rules_accumulate_in_order(monkeypatch):
     assert result["registered_domain"] == "example.net"
     assert result["risk_score"] == sum(rule["weight"] for rule in result["triggered_rules"]) == 90
     assert result["risk_level"] == "High Risk"
-    assert result["rules_checked"] == 8
+    assert result["rules_checked"] == 9
 
 
 def test_independent_indicators_accumulate_when_registered_domain_is_unknown():
@@ -245,7 +245,7 @@ def test_independent_indicators_accumulate_when_registered_domain_is_unknown():
     assert rule_ids(result) == ["R01", "R03", "R04", "R05", "R06", "R08"]
     assert result["risk_score"] == 70
     assert result["risk_level"] == "High Risk"
-    assert result["rules_checked"] == 8
+    assert result["rules_checked"] == 9
 
 
 @pytest.mark.parametrize(

@@ -1,9 +1,10 @@
-"""Score HTTP(S) URLs using eight offline, explainable heuristics."""
+"""Score HTTP(S) URLs using offline, explainable heuristics."""
 
 import argparse
 import json
 import re
 from dataclasses import dataclass
+from collections.abc import Callable, Sequence
 from typing import TypedDict
 from urllib.parse import unquote
 
@@ -160,7 +161,23 @@ def check_internationalized_domain(features: URLFeatures) -> RuleResult:
     return _rule_result("R08", "Internationalized Domain", explanation)
 
 
-_RULES = (
+def check_domain_structure(features: URLFeatures) -> RuleResult:
+    """Check the registrable label once, even when both structural patterns match."""
+    label = features.domain_label
+    reasons = []
+    if features.registered_domain and not label.startswith("xn--"):
+        hyphens = label.count("-")
+        digits = sum(char.isdigit() for char in label)
+        if len(label) >= config.SEGMENTED_LABEL_MIN_LENGTH and hyphens >= config.SEGMENTED_LABEL_MIN_HYPHENS:
+            reasons.append(f"The {len(label)}-character domain label contains {hyphens} hyphens.")
+        if (digits >= config.DIGIT_HEAVY_MIN_DIGITS
+                and digits >= len(label) * config.DIGIT_HEAVY_MIN_FRACTION
+                and any(char.isalpha() for char in label)):
+            reasons.append(f"The domain label mixes letters with digits in {digits} of its {len(label)} positions.")
+    return _rule_result("R09", "Unusual Domain Label Structure", " ".join(reasons) or None)
+
+
+_BASELINE_RULES = (
     check_http_usage,
     check_ip_hostname,
     check_url_length,
@@ -170,6 +187,7 @@ _RULES = (
     check_brand_impersonation,
     check_internationalized_domain,
 )
+_RULES = (*_BASELINE_RULES, check_domain_structure)
 
 
 def classify_score(score: int) -> str:
@@ -183,6 +201,15 @@ def classify_score(score: int) -> str:
 
 def analyze_url(url: object) -> URLAnalysis:
     """Return serializable URL features and a score, or a structured validation error."""
+    return _analyze(url, _RULES)
+
+
+def analyze_url_baseline(url: object) -> URLAnalysis:
+    """Run the original eight-rule Phase 4 profile for paired comparisons."""
+    return _analyze(url, _BASELINE_RULES)
+
+
+def _analyze(url: object, rules: Sequence[Callable[[URLFeatures], RuleResult]]) -> URLAnalysis:
     analysis = URLAnalysis(
         url=url if isinstance(url, str) else None,
         scheme=None,
@@ -207,7 +234,7 @@ def analyze_url(url: object) -> URLAnalysis:
         return analysis
 
     triggered_rules = []
-    for check in _RULES:
+    for check in rules:
         result = check(features)
         if result.explanation is not None:
             triggered_rules.append(
@@ -234,7 +261,7 @@ def analyze_url(url: object) -> URLAnalysis:
         risk_score=score,
         risk_level=classify_score(score),
         triggered_rules=triggered_rules,
-        rules_checked=len(_RULES),
+        rules_checked=len(rules),
     )
     return analysis
 

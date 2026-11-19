@@ -1,0 +1,2 @@
+# The frozen evaluation manifests hash the actual Python file bytes.
+*.py text eol=lf
