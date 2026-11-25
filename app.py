@@ -7,7 +7,7 @@ from typing import Literal
 import streamlit as st
 
 from config import HIGH_RISK_SCORE_THRESHOLD, MAX_RISK_SCORE, SUSPICIOUS_SCORE_THRESHOLD
-from detector_phase4d import URLAnalysis, analyze_url
+from detector import URLAnalysis, analyze_url
 
 
 _TITLE = "Phishing URL Detection Tool"

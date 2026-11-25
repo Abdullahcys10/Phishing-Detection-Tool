@@ -5,15 +5,14 @@
 
 ## 1. Final architecture and component responsibilities
 
-Both user interfaces call the same public function: `detector_phase4d.analyze_url(url)` with default settings. The processing sequence is URL text ? validation and parsing ? ten rule checks ? sum and cap ? risk classification and explanations ? interface rendering. Dataset labels and precomputed dataset features never enter scoring.
+Both user interfaces call `detector.analyze_url(url)` with default settings. They validate and parse the URL text, run ten rule checks, sum and cap the score, and display the risk classification and explanations. Dataset labels and precomputed dataset features never enter scoring.
 
 | Component | Verified responsibility |
 |---|---|
 | [app.py](../app.py) | Streamlit form, Analyze/Clear actions, score and classification display, triggered rule explanations, parsed URL details, and session reset. Imports the final Phase 4D API directly. Displays ?Phase 4D ? Final engine ? Offline analysis?. |
-| [detector_phase4d.py](../detector_phase4d.py) | Canonical production `analyze_url()` and CLI; combines the shared R01?R09 checks with R10 using default `SequenceSettings`. |
-| [detector.py](../detector.py) | Shared rule functions R01?R09, structured result types, score summation/capping, and classification function used by the final engine. |
+| [detector.py](../detector.py) | Canonical production `analyze_url()` and CLI, rule functions R01–R10, structured result types, score summation and capping, and classification. Also exposes the original baseline and Phase 4B profiles for historical replay. |
 | [url_features.py](../url_features.py) | Input validation, HTTP(S) parsing, IDNA hostname normalization, IP recognition, suffix-based registrable-domain extraction, ordered query pairs, and immutable URL features. |
-| [config.py](../config.py) | R01?R09 weights, keyword/brand reference sets, structural limits, score cap, and 30/60 classification thresholds. R10 defaults live in `detector_phase4d.py`. |
+| [config.py](../config.py) | R01–R10 weights, keyword and brand reference sets, structural and sequence thresholds, score cap, and 30/60 classification thresholds. |
 | [dataset_utils.py](../dataset_utils.py) | PhiUSIIL label/URL loading, quality ledger, deduplication, domain/hostname grouping, deterministic partitioning, and original sample reconstruction. It is outside the live scoring path. |
 | [Phase 4H reproduction script](../results/evaluation/phase4h/reproduce.py) | Reads the exact saved cohorts, verifies provenance and split identity, calls the final engine, applies the same metrics to all cohorts, exports predictions/tables/figures, and verifies protected input hashes. |
 | [requirements.txt](../requirements.txt), [.streamlit/config.toml](../.streamlit/config.toml) | Pinned environment and local dashboard configuration. Server binds to loopback and Streamlit usage statistics are disabled. |
@@ -94,7 +93,7 @@ Commands from the repository root in PowerShell:
 # Launch the existing local dashboard.
 .\.venv\Scripts\python.exe -m streamlit run app.py
 # Score an illustrative string offline with the final CLI.
-.\.venv\Scripts\python.exe detector_phase4d.py "https://example.org/"
+.\.venv\Scripts\python.exe detector.py "https://example.org/"
 # Verify the existing repository and new evaluation logic.
 .\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider tests
 .\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider results\evaluation\phase4h\test_reproduce.py
@@ -192,7 +191,7 @@ A live browser session was **not repeated in Phase 4H**. The repository's [Phase
 
 These references were consolidated from the retained repository; external source pages were not fetched for this work.
 
-1. [Final engine](../detector_phase4d.py), [shared checks](../detector.py), [configuration](../config.py), and [parser](../url_features.py): authority for exact rules, scores and validation.
+1. Exact rules, scores and validation. [Final engine](../detector.py) · [Configuration](../config.py) · [Parser](../url_features.py)
 2. [Dashboard](../app.py), [README](../README.md), [requirements](../requirements.txt), and [GUI tests](../tests/test_app.py): architecture, execution and interface behavior.
 3. [Phase 4D methodology](../PHASE4D.md): development-source use, fixed settings, correlated-rule precedence and limitations.
 4. [Phase 4C provenance](../PHASE4C.md) and [Phase 4E provenance](../PHASE4E.md): original cohorts, source evidence, licensing statements, sampling, exclusions and timestamps. Their older profile comparisons are not substituted for the final-only Phase 4H measurements.

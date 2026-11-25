@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 import pandas as pd
 
 from dataset_utils import assign_partitions, load_dataset
-from detector import analyze_url, analyze_url_baseline
+from detector import analyze_url_baseline, analyze_url_phase4b
 from evaluate import DATASET, fingerprint, metrics
 from url_features import parse_url
 
@@ -132,7 +132,7 @@ def compare(rows: pd.DataFrame, output: Path, stage: str, dataset: Path, audit: 
         raise ValueError("No eligible records for comparison.")
     records = []
     for row in rows.itertuples():
-        for profile, analyze in (("baseline", analyze_url_baseline), ("improved", analyze_url)):
+        for profile, analyze in (("baseline", analyze_url_baseline), ("improved", analyze_url_phase4b)):
             result = analyze(row.URL)
             codes = [rule["rule_id"] for rule in result["triggered_rules"]]
             records.append({

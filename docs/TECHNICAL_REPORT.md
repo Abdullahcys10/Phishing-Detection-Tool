@@ -31,7 +31,7 @@ flowchart LR
     J --> C[CLI JSON]
 ```
 
-Python’s URL parsing and IP address utilities handle syntax and IP literals. The `idna` package normalizes internationalized hostnames. `tldextract` uses its bundled Public Suffix List, including private suffixes, with network retrieval disabled. The evaluation scripts compare versioned profiles on the same input records. pandas and scikit-learn support data processing and metrics, NumPy and SciPy support uncertainty estimates, and Matplotlib supplies the recorded figures. Separate collectors retrieved publisher archives. The scoring path operates on local strings. [Parser](../url_features.py) · [Phase 4D entry point](../detector_phase4d.py) · [Dashboard](../app.py)
+Python’s URL parsing and IP address utilities handle syntax and IP literals. The `idna` package normalizes internationalized hostnames. `tldextract` uses its bundled Public Suffix List, including private suffixes, with network retrieval disabled. The evaluation scripts compare versioned profiles on the same input records. pandas and scikit-learn support data processing and metrics, NumPy and SciPy support uncertainty estimates, and Matplotlib supplies the recorded figures. Separate collectors retrieved publisher archives. The scoring path operates on local strings. [Parser](../url_features.py) · [Phase 4D entry point](../detector.py) · [Dashboard](../app.py)
 
 ## 5. Detection Methodology
 
@@ -50,11 +50,11 @@ For a valid URL, the score is the smaller of 100 and the sum of weights for trig
 | R09 Domain structure | 30 | Registrable label is at least 16 characters with at least two hyphens, or mixes letters with at least four digits occupying at least 25% of the label. |
 | R10 Domain sequences | 30 | Registrable label is entirely numeric with at least six digits, changes between adjacent letters and digits at least three times, or contains at least seven consecutive ASCII consonants excluding y. |
 
-R09 and R10 examine the registrable label outside its public or private suffix. Both exclude Punycode labels, IP addresses and unresolved ownership boundaries. R09 takes precedence when the two overlap. This prevents a single label from accumulating 60 points from two correlated descriptions. Weak signals can occur in ordinary URLs, which makes the displayed reasons important to a reviewer. [Historical rules and scoring](../detector.py) · [Rule configuration](../config.py) · [R10 implementation](../detector_phase4d.py)
+R09 and R10 examine the registrable label outside its public or private suffix. Both exclude Punycode labels, IP addresses and unresolved ownership boundaries. R09 takes precedence when the two overlap. This prevents a single label from accumulating 60 points from two correlated descriptions. Weak signals can occur in ordinary URLs, which makes the displayed reasons important to a reviewer. [Rules and scoring](../detector.py) · [Rule configuration](../config.py)
 
 ## 6. Implementation
 
-The dashboard imports the final `detector_phase4d.analyze_url()`. Its CLI uses that same function and emits JSON. A valid result contains the parsed components, ordered query pairs, score, level, number of rules checked, and a list of triggered IDs, names, weights and explanations. A malformed authority, unsupported scheme or missing hostname produces an error, null score and null classification. The UI replaces the previous result, so an invalid submission cannot inherit its score. The Clear action resets both input and result.
+The dashboard imports the final `detector.analyze_url()`. Its CLI uses that same function and emits JSON. A valid result contains the parsed components, ordered query pairs, score, level, number of rules checked, and a list of triggered IDs, names, weights and explanations. A malformed authority, unsupported scheme or missing hostname produces an error, null score and null classification. The UI replaces the previous result, so an invalid submission cannot inherit its score. The Clear action resets both input and result.
 
 The browser renders submitted URLs as literal text. Its local server binds to loopback, usage telemetry is disabled, and the dashboard explains that a Low Risk URL can still be unsafe. The historical eight-rule and nine-rule APIs remain accessible for paired evaluation. Frozen code and parser fingerprints allow an exact replay to detect implementation drift. [Usage, dependencies and entry points](../README.md) · [Interface tests](../tests/test_app.py)
 

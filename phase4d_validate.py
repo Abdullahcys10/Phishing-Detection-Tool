@@ -10,15 +10,14 @@ from tempfile import TemporaryDirectory
 import pandas as pd
 
 from config import RULE_WEIGHTS
-from detector import analyze_url as phase4b_engine, analyze_url_baseline
-from detector_phase4d import analyze_url, SETTINGS
+from detector import SETTINGS, analyze_url, analyze_url_baseline, analyze_url_phase4b
 from evaluate import DATASET, fingerprint, metrics
 from phase4b import development_rows, inner_partition, PHIUSIIL_HASH
 from phase4c import check_freeze
 from phase4d_explore import OUTPUT
 
 
-PROFILES = {"baseline": analyze_url_baseline, "phase4b": phase4b_engine, "phase4d": analyze_url}
+PROFILES = {"baseline": analyze_url_baseline, "phase4b": analyze_url_phase4b, "phase4d": analyze_url}
 
 
 def score(rows):
@@ -99,8 +98,8 @@ def validate(discovery, out, archive):
                    validation_group_overlap=0, profile_records_verified_against_archive=2*len(rows),
                    historical_predictions_sha256=fingerprint(archive),
                    code_sha256={p: fingerprint(Path(__file__).with_name(p)) for p in
-                                ("detector_phase4d.py", "phase4d_explore.py", "phase4d_validate.py",
-                                 "detector.py", "config.py", "phase4b.py", "url_features.py")},
+                                ("phase4d_explore.py", "phase4d_validate.py", "detector.py",
+                                 "config.py", "phase4b.py", "url_features.py")},
                    discovery_metrics=discovery_comparison(x), validation_metrics=totals,
                    common_support_metrics=metric_table(frame.loc[frame.common]),
                    paired_change_30={name: paired_gain(frame, label) for label, name in ((0, "recall"), (1, "fpr"))})

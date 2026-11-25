@@ -89,7 +89,7 @@ At the primary cutoff, accuracy rose from 59.85% to 64.77%. FNR fell from 99.12%
 
 **Automated verification.** The full suite passed 137 tests with zero failures. New regression cases exercise both lexical boundaries, single counting when both patterns match, excluded hostname forms, compatibility with the baseline result schema, group separation, and external-corpus overlap removal. All eleven archived Phase 4 output files retained their original SHA-256 hashes.
 
-The original engine is retrievable from Git commit `399d9e7acc0e9e7186e6542ee514dff1ef91d777` (`detector.py`, `config.py`, `url_features.py`). The Phase 4 archive under `results/evaluation/sample-2000-seed-42/` retains its original artifacts and fingerprints. Baseline replays use `analyze_url_baseline()`; the dashboard and CLI use `analyze_url()`.
+The original engine is retrievable from Git commit `399d9e7acc0e9e7186e6542ee514dff1ef91d777` (`detector.py`, `config.py`, `url_features.py`). The Phase 4 archive under `results/evaluation/sample-2000-seed-42/` retains its original artifacts and fingerprints. Replays use `analyze_url_baseline()` and `analyze_url_phase4b()` for the original baseline and Phase 4B profiles. The dashboard and CLI use the final `analyze_url()` profile.
 
 ```powershell
 .\.venv\Scripts\python.exe phase4b.py explore

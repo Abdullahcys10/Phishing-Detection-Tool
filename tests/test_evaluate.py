@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 
 from dataset_utils import assign_partitions, load_dataset, select_sample
-from detector import analyze_url
+from detector import analyze_url_baseline
 from evaluate import metrics, run, score_urls
 
 
@@ -83,7 +83,7 @@ def test_rejections_retained_and_only_url_passed_to_detector():
     rows = pd.DataFrame({"source_record": [1, 2], "URL": ["https://example.org", "ftp://example.org"],
                          "label": [1, 0]})
     pool = assign_partitions(rows, 42)
-    with patch("evaluate.analyze_url", wraps=analyze_url) as engine:
+    with patch("evaluate.analyze_url", wraps=analyze_url_baseline) as engine:
         records = score_urls(pool)
     assert [call.args for call in engine.call_args_list] == [(url,) for url in rows.URL]
     assert records.valid.tolist() == [True, False]

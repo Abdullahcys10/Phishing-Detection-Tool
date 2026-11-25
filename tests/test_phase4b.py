@@ -7,7 +7,7 @@ import pytest
 import config
 import phase4b
 from dataset_utils import assign_partitions, load_dataset
-from detector import analyze_url, analyze_url_baseline
+from detector import analyze_url_baseline, analyze_url_phase4b
 
 
 @pytest.mark.parametrize(("label", "match"), [
@@ -18,7 +18,7 @@ from detector import analyze_url, analyze_url_baseline
 ])
 def test_new_rule_matches_discovery_definition_and_scores_once(label, match):
     url = f"https://{label}.org/"
-    before, after = analyze_url_baseline(url), analyze_url(url)
+    before, after = analyze_url_baseline(url), analyze_url_phase4b(url)
     assert before["error"] is after["error"] is None
     assert before["rules_checked"] == 8 and after["rules_checked"] == 9
     rules = [r for r in after["triggered_rules"] if r["rule_id"] == "R09"]
@@ -38,7 +38,7 @@ def test_new_rule_matches_discovery_definition_and_scores_once(label, match):
     "https://a1234-test-case5@www.example.org:443/", "ftp://example.org/",
 ])
 def test_scope_validation_and_baseline_compatibility(url):
-    old, new = analyze_url_baseline(url), analyze_url(url)
+    old, new = analyze_url_baseline(url), analyze_url_phase4b(url)
     assert {k: v for k, v in new.items() if k != "rules_checked"} == {
         k: v for k, v in old.items() if k != "rules_checked"
     }
@@ -46,9 +46,9 @@ def test_scope_validation_and_baseline_compatibility(url):
 
 def test_r09_configuration_is_independent_of_baseline(monkeypatch):
     monkeypatch.setattr(config, "SEGMENTED_LABEL_MIN_LENGTH", 32)
-    assert not analyze_url("https://abcd-efg-hijklmn.org")["triggered_rules"]
+    assert not analyze_url_phase4b("https://abcd-efg-hijklmn.org")["triggered_rules"]
     monkeypatch.setitem(config.RULE_WEIGHTS, "R09", 15)
-    assert analyze_url("https://abcd1234.org")["risk_score"] == 15
+    assert analyze_url_phase4b("https://abcd1234.org")["risk_score"] == 15
     assert analyze_url_baseline("https://abcd1234.org")["risk_score"] == 0
 
 

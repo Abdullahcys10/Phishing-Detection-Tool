@@ -1,4 +1,4 @@
-"""Score HTTP(S) URLs using offline, explainable heuristics."""
+"""Score HTTP(S) URLs offline using the final Phase 4D R01–R10 profile."""
 
 import argparse
 import json
@@ -17,6 +17,29 @@ _MALFORMED_ESCAPE = re.compile(r"%(?![0-9a-f]{2})", re.IGNORECASE)
 _ESCAPED_PATH_STRUCTURE = re.compile(
     r"%(?:25)?(?:2f|5c|0[0-9a-f]|1[0-9a-f]|7f)", re.IGNORECASE
 )
+CONSONANTS = re.compile("[bcdfghjklmnpqrstvwxz]+")
+TRANSITIONS = re.compile(r"(?<=[a-z])(?=[0-9])|(?<=[0-9])(?=[a-z])")
+
+
+@dataclass(frozen=True)
+class SequenceSettings:
+    numeric_length: int = config.NUMERIC_LABEL_MIN_LENGTH
+    letter_digit_transitions: int = config.LABEL_MIN_LETTER_DIGIT_TRANSITIONS
+    consonant_run: int = config.LABEL_MIN_CONSONANT_RUN
+    weight: int = config.RULE_WEIGHTS["R10"]
+
+    def __post_init__(self):
+        if not all(type(value) is int for value in (
+            self.numeric_length, self.letter_digit_transitions, self.consonant_run, self.weight
+        )):
+            raise TypeError("Sequence lengths, transition counts and weights must be integers")
+        if min(self.numeric_length, self.letter_digit_transitions, self.consonant_run) < 1:
+            raise ValueError("Pattern lengths and transition counts must be positive")
+        if not 0 <= self.weight <= 100:
+            raise ValueError("The rule weight must be between 0 and 100")
+
+
+SETTINGS = SequenceSettings()
 
 
 @dataclass(frozen=True, slots=True)
@@ -177,6 +200,24 @@ def check_domain_structure(features: URLFeatures) -> RuleResult:
     return _rule_result("R09", "Unusual Domain Label Structure", " ".join(reasons) or None)
 
 
+def check_label_sequences(features: URLFeatures, settings: SequenceSettings) -> RuleResult:
+    label = features.domain_label
+    reasons = []
+    if features.registered_domain and not label.startswith("xn--"):
+        if label.isdigit() and len(label) >= settings.numeric_length:
+            reasons.append(f"The registrable label consists entirely of {len(label)} digits.")
+        transitions = len(TRANSITIONS.findall(label))
+        if transitions >= settings.letter_digit_transitions:
+            reasons.append(f"The registrable label changes between adjacent letters and digits {transitions} times.")
+        longest = max(map(len, CONSONANTS.findall(label)), default=0)
+        if longest >= settings.consonant_run:
+            reasons.append(f"The registrable label contains {longest} consecutive ASCII consonants (excluding y).")
+    # Both rules describe the same registrable label. Keep the historical R09 contribution first.
+    if reasons and check_domain_structure(features).detected:
+        reasons.clear()
+    return RuleResult("R10", "Unusual Domain Label Sequences", settings.weight, " ".join(reasons) or None)
+
+
 _BASELINE_RULES = (
     check_http_usage,
     check_ip_hostname,
@@ -187,7 +228,7 @@ _BASELINE_RULES = (
     check_brand_impersonation,
     check_internationalized_domain,
 )
-_RULES = (*_BASELINE_RULES, check_domain_structure)
+_PHASE4B_RULES = (*_BASELINE_RULES, check_domain_structure)
 
 
 def classify_score(score: int) -> str:
@@ -199,9 +240,14 @@ def classify_score(score: int) -> str:
     return "Low Risk"
 
 
-def analyze_url(url: object) -> URLAnalysis:
+def analyze_url(url: object, *, settings: SequenceSettings = SETTINGS) -> URLAnalysis:
     """Return serializable URL features and a score, or a structured validation error."""
-    return _analyze(url, _RULES)
+    return _analyze(url, (*_PHASE4B_RULES, lambda f: check_label_sequences(f, settings)))
+
+
+def analyze_url_phase4b(url: object) -> URLAnalysis:
+    """Run the historical nine-rule Phase 4B profile for paired comparisons."""
+    return _analyze(url, _PHASE4B_RULES)
 
 
 def analyze_url_baseline(url: object) -> URLAnalysis:

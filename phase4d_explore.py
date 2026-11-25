@@ -10,8 +10,7 @@ from urllib.parse import unquote
 
 import pandas as pd
 
-from detector import analyze_url
-from detector_phase4d import CONSONANTS, TRANSITIONS
+from detector import CONSONANTS, TRANSITIONS, analyze_url_phase4b
 from evaluate import DATASET, fingerprint
 from phase4b import development_rows
 from url_features import parse_url
@@ -97,7 +96,7 @@ def extract():
     for row in rows.itertuples():
         if pd.notna(row.validation_error):
             continue
-        result = analyze_url(row.URL)
+        result = analyze_url_phase4b(row.URL)
         ids = [r["rule_id"] for r in result["triggered_rules"]]
         records.append(dict(source_record=row.source_record, label=row.label, group_id=row.group_id,
                             score=result["risk_score"], r09="R09" in ids, rules=",".join(ids) or "none",

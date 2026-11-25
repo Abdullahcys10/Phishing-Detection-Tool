@@ -6,7 +6,7 @@
 
 | Check | Observed result |
 |---|---|
-| Final entry points | Streamlit imports `detector_phase4d.analyze_url`. The live page displays “Phase 4D · Final engine · Offline analysis”. The CLI filename and its `--help` description identify Phase 4D. The README maps every scoring script and the historical labels `baseline` and `improved` to their profiles. |
+| Final entry points | Streamlit and the CLI now use the consolidated `detector.analyze_url` entry point. The live page displays “Phase 4D · Final engine · Offline analysis”. The CLI `--help` description identifies Phase 4D. The README maps every scoring script and the historical labels `baseline` and `improved` to their profiles. |
 | Ten rules | Ten focused inputs passed through the final public API. Each triggered its intended single rule and returned the expected weight, nonempty explanation, matching score and band, and ten rules checked. Single-rule scores for R01–R10 were 5, 25, 10, 10, 15, 25, 20, 5, 30 and 30. The automated suite additionally covers rule overlap, the 100-point cap, threshold boundaries, IDNA, IPs and missing domain fields. |
 | Valid and invalid results | CLI/API and GUI tests check JSON-compatible features and rule details. Missing schemes/hosts, unsupported schemes, invalid ports and malformed names yield unscored errors. In Chrome, submitting an invalid URL removed the previous 60-point result. |
 | Offline GUI | Headless Chrome 158 loaded the local dashboard. The browser displayed 0/100 (Low Risk), 30/100 (Suspicious, R10) and 60/100 (High Risk, R01/R06/R10), matching the final API's scores, rule counts and explanations. Invalid input replaced the 60-point result with the missing-hostname error. Five Clear actions produced an empty visible field, no result or error, and the risk scale. These included clearing twice, clearing an unsubmitted edit and analyzing a new URL after clearing. Page HTTP and WebSocket traffic went only to the loopback server. The browser recorded zero external page requests. A separate Streamlit AppTest blocks external name resolution and socket connections on the Python side. |
@@ -28,14 +28,14 @@ Each replay used a temporary output location. The original archives stayed in pl
 | Phase 4D | Three-profile validation predictions reproduced byte for byte. | `1c00fb859683b4e616dac5ac1ad0c11097b3aeaf2581719d3a948e841c52146c` |
 | Phase 4E | The final sample, three-profile predictions, metric tables, paired-change estimates and quality counts reproduced byte for byte. | `d83a7fc9af7864fad7ef646978566a5464b33a58f8a741141c5c8579bd37d957` |
 
-The final detector SHA-256 is `2da1c0279f8e9ee1abd8d623b4b19cce708feba5c7cf308721355e8b5c297443`. The freeze checks also passed for the original code, parser, hostname dependencies and suffix snapshot. In a temporary Windows Git repository with `core.autocrlf=true`, all seven frozen Python files retained identical bytes through Git's storage and checkout filters with the project's `.gitattributes`. The requirements file uses UTF-8 and preserves all original dependency pins.
+The original Phase 4D module, `detector_phase4d.py`, had SHA-256 `2da1c0279f8e9ee1abd8d623b4b19cce708feba5c7cf308721355e8b5c297443`. The original freeze checks also passed for the code, parser, hostname dependencies and suffix snapshot. In a temporary Windows Git repository with `core.autocrlf=true`, all seven frozen Python files retained identical bytes through Git's storage and checkout filters with the project's `.gitattributes`. The requirements file uses UTF-8 and preserves all original dependency pins.
 
 ## Release inventory
 
 | Location | Contents and intended handling |
 |---|---|
 | `app.py`, `.streamlit/config.toml`, `.streamlit/dashboard.css` | Final dashboard, loopback/telemetry settings and local styling. |
-| `detector_phase4d.py`, `detector.py`, `config.py`, `url_features.py` | Final and historical scoring profiles, configuration, validation and offline domain extraction. |
+| `detector.py`, `config.py`, `url_features.py` | Final and historical scoring profiles, configuration, validation and offline domain extraction. |
 | `evaluate.py`, `dataset_utils.py`, `evaluation_figures.py` | Baseline replay, preprocessing/grouping and plots. |
 | `phase4b.py`, `phase4c*.py`, `phase4d_*.py`, `phase4e*.py` | Phase-specific discovery, publisher acquisition, frozen evaluation and reporting. Entry-point meanings are in the README. |
 | `tests/` | Detector, parser, CLI, GUI and evaluation tests using local fixtures. |

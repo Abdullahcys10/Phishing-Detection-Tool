@@ -76,7 +76,7 @@ The paired validation recall gain was **4.07 percentage points** (approximate 95
 
 ## Reproduction and verification
 
-Use the pinned environment, the original PhiUSIIL CSV and the archived Phase 4B validation predictions. The latter can also be produced using the Phase 4B reproduction instructions in a fresh workspace. Raw historical files and the Phase 4C freeze checks retain their original paths. The dashboard imports the Phase 4D entry point. Historical callers of `detector.analyze_url` still receive Phase 4B.
+Use the pinned environment, the original PhiUSIIL CSV and the archived Phase 4B validation predictions. The latter can also be produced using the Phase 4B reproduction instructions in a fresh workspace. The dashboard uses the final `detector.analyze_url()` entry point. Historical Phase 4B comparisons use `detector.analyze_url_phase4b()`. Current replays verify the consolidated source files, and the archived manifests retain their original fingerprints.
 
 ```powershell
 # From this workspace, reuse the completed discovery measurements.

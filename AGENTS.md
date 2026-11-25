@@ -7,8 +7,7 @@ This repository is an explainable, URL-only phishing-risk detector. The user-fac
 ## Repository map
 
 - `app.py` is the Streamlit entry point. Keep UI behavior and presentation here; do not duplicate detection logic in the UI.
-- `detector_phase4d.py` is the current production engine and CLI. It exposes `analyze_url()` and the final R01–R10 profile.
-- `detector.py` contains the historical baseline and Phase 4B R01–R09 pipeline. Preserve it for historical comparisons.
+- `detector.py` is the production engine and CLI. It exposes the final R01–R10 profile as `analyze_url()` and preserves `analyze_url_baseline()` and `analyze_url_phase4b()` for historical comparisons.
 - `url_features.py` owns URL validation, normalization, suffix-based domain parsing, and feature extraction. Reuse it rather than adding ad-hoc URL parsing.
 - `config.py` owns rule weights, thresholds, keywords, and reference brand domains.
 - `dataset_utils.py` owns PhiUSIIL loading, exclusion auditing, URL grouping, deterministic partitioning, and sampling.
@@ -19,7 +18,7 @@ This repository is an explainable, URL-only phishing-risk detector. The user-fac
 ## Working rules
 
 - Preserve the offline boundary. Do not add network, DNS, URL-fetching, redirect-following, or external reputation calls to the detector or dashboard.
-- Treat `detector_phase4d.analyze_url()` as the canonical production API. Keep its JSON-serializable result schema stable unless the task explicitly requires a versioned change.
+- Treat `detector.analyze_url()` as the canonical production API. Keep its JSON-serializable result schema stable unless the task explicitly requires a versioned change.
 - Keep parsing in `url_features.py`, configuration in `config.py`, scoring in the detector modules, and rendering in `app.py`.
 - Rule weights are added once per rule and capped at 100. Preserve the R09-before-R10 precedence for overlapping registrable-label patterns.
 - Maintain validation behavior: accepted inputs require an explicit `http://` or `https://` scheme; invalid input returns an error with null score/classification rather than raising through the UI.
@@ -51,7 +50,7 @@ Manual entry points:
 
 ```powershell
 .\.venv\Scripts\python.exe -m streamlit run app.py
-.\.venv\Scripts\python.exe detector_phase4d.py "https://example.com/"
+.\.venv\Scripts\python.exe detector.py "https://example.com/"
 ```
 
 The CLI should emit JSON and exit with status 0 for a valid URL at any risk level, or status 2 for validation errors. Do not use the live app or CLI as a substitute for regression tests.

@@ -21,11 +21,12 @@ from url_features import parse_url, URLValidationError
 
 
 ROOT = Path(__file__).resolve().parent
+# Replay source hashes for the consolidated engine. Existing manifests retain the original hashes.
 FROZEN = {
-    "detector.py": "97f7b5bcaa920088e6149d293acb41018831c151868639571777d6fd9e4af9a9",
-    "config.py": "3b2673c595a1f59110d0b30db380dead58c903cfe582ff2f1cd9f02c7fb34bb7",
+    "detector.py": "5cef583ffb17f83b55a1d1d03332532f336eb736b84ff07954de5b9fe865527d",
+    "config.py": "e3cb82fb30e584af218679c904f3fe007bbc160904cd482de533fca207436c8a",
     "url_features.py": "104475746683fa968b4f74203957ab0912c44d4ee4ddd5122e2cb5cba4e9bc14",
-    "phase4b.py": "f73b441e7408e1b3149c11af759cfd984d1c73b351bd3069c749328deb216963",
+    "phase4b.py": "58e8a36811654bc09b4c6630247b9e321e23e4154123201f10f61152f74c0eca",
     "dataset_utils.py": "9c2e8060ee69e823a4f6155a9ec54df9a51671d79088636588203f81895a5885",
     "evaluate.py": "f760f0b395a1b387cee6aecbc5d326d7ae35043f33e58c0a196d40cc2ad798a5",
 }

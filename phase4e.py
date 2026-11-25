@@ -15,7 +15,7 @@ import pandas as pd
 
 from config import HIGH_RISK_SCORE_THRESHOLD, SUSPICIOUS_SCORE_THRESHOLD
 from dataset_utils import assign_partitions
-from detector_phase4d import CONSONANTS, TRANSITIONS, SETTINGS
+from detector import CONSONANTS, SETTINGS, TRANSITIONS
 from evaluate import DATASET, fingerprint
 import phase4c
 from phase4c_sources import medlineplus_rows, phishtank_rows, snapshot, timestamp
@@ -25,7 +25,7 @@ from phase4e_sources import metadata, read_rows, SOURCES
 from url_features import parse_url, URLValidationError
 
 
-FROZEN_4D = "2da1c0279f8e9ee1abd8d623b4b19cce708feba5c7cf308721355e8b5c297443"
+FROZEN_4D = phase4c.FROZEN["detector.py"]
 PRIOR = Path("datasets/raw/phase4c/20261119T064455Z")
 PRIOR_HASHES = {"phishtank": "8aad4719b1e657b346d0b5a504e52241d02e2b3dc61ab45ae52bbb3763e8499b",
                 "medlineplus": "9cdeea9d3a01d0220e25385f1f605255812387f71d14ff42ce0034d787f174c8"}
@@ -36,7 +36,7 @@ AFTER_4C = timestamp("2026-11-19T06:44:56.731125+00:00")
 
 def freeze():
     phase4c.check_freeze()
-    if (fingerprint(Path(__file__).with_name("detector_phase4d.py")) != FROZEN_4D
+    if (fingerprint(Path(__file__).with_name("detector.py")) != FROZEN_4D
             or asdict(SETTINGS) != dict(numeric_length=6, letter_digit_transitions=3, consonant_run=7, weight=30)
             or (SUSPICIOUS_SCORE_THRESHOLD, HIGH_RISK_SCORE_THRESHOLD) != (30, 60)):
         raise ValueError("The archived Phase 4D settings or implementation changed")
@@ -146,7 +146,7 @@ def prepare(folders, reference, prior, published_after=None):
                  phishtank_verification_cutoff=AFTER_4C.isoformat(), archived_4d_run_utc=AFTER_4D.isoformat(),
                  phiusiil_sha256=fingerprint(reference), prior_group_counts=[len(phi), len(external)],
                  matched_historical_groups_in_primary=0, settings=asdict(SETTINGS), thresholds=[30, 60],
-                 freeze={**phase4c.FROZEN, "detector_phase4d.py": FROZEN_4D}, psl_sha256=phase4c.PSL_HASH,
+                 freeze=phase4c.FROZEN, psl_sha256=phase4c.PSL_HASH,
                  evaluation_code={p: fingerprint(Path(__file__).with_name(p)) for p in
                     ("phase4e.py", "phase4e_sources.py", "phase4e_report.py", "phase4c.py",
                      "phase4c_sources.py", "phase4d_validate.py")},

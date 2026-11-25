@@ -6,7 +6,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 import config
-import detector_phase4d as detector
+import detector
 
 
 @pytest.fixture

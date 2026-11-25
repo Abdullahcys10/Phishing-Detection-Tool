@@ -42,13 +42,13 @@ The dashboard listens on loopback by default. Streamlit usage statistics are dis
 Pass a quoted URL with an explicit `http://` or `https://` scheme to print the analysis as JSON.
 
 ```powershell
-.\.venv\Scripts\python.exe detector_phase4d.py "http://verify.example.com/account/login"
+.\.venv\Scripts\python.exe detector.py "http://verify.example.com/account/login"
 ```
 
 The example scores 15 points (5 for HTTP and 10 for keywords) and returns `Low Risk`. The CLI exits with status `0` for a valid URL at any risk level and `2` for a validation error.
 
 ```python
-from detector_phase4d import analyze_url
+from detector import analyze_url
 
 result = analyze_url("https://www.example.com/help?lang=en&lang=fr")
 if result["error"] is None:
@@ -66,9 +66,8 @@ A valid URL has `error` set to `null` in JSON and `rules_checked` set to `10` fo
 ## Engine architecture
 
 - `url_features.py` validates the scheme, authority, hostname, and port, then extracts normalized features. Domain extraction uses the bundled suffix snapshot with private suffix entries, so hosting tenants are treated as separate domains. When a multi-label hostname has no suffix match, keyword and depth checks treat the final label as the suffix and the preceding label as the domain label.
-- `detector.py` supplies the frozen scoring pipeline, R01–R09, the Phase 4B `analyze_url()` and the original `analyze_url_baseline()`. The historical CLI remains available through this file.
-- `detector_phase4d.py` exposes the current `analyze_url(url)` with the same result schema and optional `settings=SequenceSettings(...)`. It uses the historical parser, scoring pipeline and risk bands, and adds R10.
-- `config.py` holds rule weights, thresholds, keywords, and brand reference domains.
+- `detector.py` provides the final R01–R10 CLI and `analyze_url(url)` API with optional `settings=SequenceSettings(...)`. The same scoring pipeline serves `analyze_url_phase4b()` and `analyze_url_baseline()` for historical replay.
+- `config.py` holds rule weights, thresholds, R10 defaults, keywords, and brand reference domains.
 - `app.py` calls `analyze_url()` and presents the result with Streamlit widgets. The local theme and styles are in `.streamlit/`.
 
 ## Detection rules
@@ -122,8 +121,8 @@ The suite checks parsing, each rule, benign keyword and encoding patterns, combi
 
 | Entry point | Profile used | Interpretation |
 |---|---|---|
-| `app.py`, `detector_phase4d.py` | Final Phase 4D, R01–R10 | The GUI shows the version above the title. Run `python detector_phase4d.py --help` for CLI identification. |
-| `detector.py` CLI / `detector.analyze_url()` | Phase 4B, R01–R09 | The eight-rule Python API in this module is `analyze_url_baseline()`. |
+| `app.py`, `detector.py` CLI / `detector.analyze_url()` | Final Phase 4D, R01–R10 | The GUI shows the version above the title. Run `python detector.py --help` for CLI identification. |
+| `detector.analyze_url_phase4b()`, `detector.analyze_url_baseline()` | Phase 4B (R01–R09) and original baseline (R01–R08) | Historical Python entry points. |
 | `evaluate.py` | Original baseline, R01–R08 | Phase 4 PhiUSIIL evaluation. |
 | `phase4b.py`, `phase4c.py` | Baseline and Phase 4B | The historical paired reports call them `baseline` and `improved`. In those reports `improved` means **4B**. The 4B exploration stage also screens research candidates. |
 | `phase4d_explore.py`, `phase4d_validate.py` | 4B-based candidate screen, then baseline / 4B / 4D comparison | Original development groups only. |

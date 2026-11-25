@@ -99,7 +99,7 @@ The engine retained R09-before-R10 overlap precedence. R10 was checked in all th
 
 ## Reproduction and integrity
 
-To reproduce each demonstration, locate the stated CSV source record, read its stated URL field, and pass that exact string to `detector_phase4d.analyze_url()` with default arguments. Compare `risk_score`, `risk_level`, `rules_checked`, `error`, and every item in `triggered_rules`. All three selected rows were reread from the raw CSV files and rescored after the full search; exact input/output URL equality, labels, rule IDs, summed weights, scores, bands, and ten rules checked were asserted.
+To reproduce each demonstration, locate the stated CSV source record, read its stated URL field, and pass that exact string to `detector.analyze_url()` with default arguments. Compare `risk_score`, `risk_level`, `rules_checked`, `error`, and every item in `triggered_rules`. All three selected rows were reread from the raw CSV files and rescored after the full search. The original verification checked exact input/output URL equality, labels, rule IDs, summed weights, scores, bands, and ten rules checked.
 
 The existing Phase 4D tests passed: **21 passed**, including rule boundaries, overlap precedence, network-blocked scoring, risk bands, and CLI parity. Command:
 
@@ -107,7 +107,7 @@ The existing Phase 4D tests passed: **21 passed**, including rule boundaries, ov
 .\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider tests/test_phase4d.py
 ```
 
-SHA-256 fingerprints of the scanned inputs and scoring files:
+SHA-256 fingerprints of the inputs and scoring files used for the original November 24 scan:
 
 | File | SHA-256 |
 |---|---|
