@@ -267,6 +267,30 @@ def test_risk_classification_boundaries(monkeypatch, score, level):
     assert result["risk_level"] == level
 
 
+@pytest.mark.parametrize(("url", "rules", "score", "level"), [
+    ("https://192.0.2.1/", ["R02"], 25, "Low Risk"),
+    ("http://192.0.2.1/", ["R01", "R02"], 30, "Suspicious"),
+    ("https://name@a1b2.org/", ["R06", "R10"], 55, "Suspicious"),
+    ("http://name@a1b2.org/", ["R01", "R06", "R10"], 60, "High Risk"),
+])
+def test_real_urls_on_each_side_of_the_risk_boundaries(url, rules, score, level):
+    result = analyze_url(url)
+
+    assert rule_ids(result) == rules
+    assert (result["risk_score"], result["risk_level"]) == (score, level)
+
+
+# These record known limits of the frozen rules, not desired behavior.
+@pytest.mark.parametrize(("url", "rules"), [
+    ("https://pаypal.com/", ["R08"]),  # Cyrillic "a"
+    ("https://paypallogin.com/", []),
+    ("https://example.com/a%25252fb", []),
+    ("https://example.com/ver%2569fy/log%2569n", []),
+])
+def test_known_evasions_keep_their_documented_result(url, rules):
+    assert rule_ids(analyze_url(url)) == rules
+
+
 def test_combined_score_is_capped_at_100(monkeypatch):
     monkeypatch.setitem(config.RULE_WEIGHTS, "R06", 100)
     result = analyze_url("http://example.org@example.com/")

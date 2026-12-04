@@ -88,6 +88,15 @@ def test_normalizes_internationalized_hosts(label):
     assert features.is_internationalized
 
 
+@pytest.mark.parametrize(("host", "normalized"), [
+    ("example.com。evil.org", "example.com.evil.org"),
+    ("exam​ple.com", "example.com"),
+    ("１９２.0.2.1", "192.0.2.1"),
+])
+def test_normalizes_deceptive_unicode_hosts_to_the_real_destination(host, normalized):
+    assert parse_url(f"https://{host}/").hostname == normalized
+
+
 def test_uses_the_actual_host_when_authority_contains_user_information():
     features = parse_url("https://example.org:secret@example.com:443/path")
 
@@ -117,6 +126,11 @@ def test_uses_the_actual_host_when_authority_contains_user_information():
         ("https://192.0.2.999/", "IPv4"),
         ("https://192.0.2.01/", "IPv4"),
         ("https://3221225985/", "IPv4"),
+        ("https://127.1/", "IPv4"),
+        ("https://0x7f.0.0.1/", "IPv4"),
+        ("https://example.com:\u0668\u0660/", "port must"),
+        ("https://foo_bar.example.com/", "invalid hostname"),
+        ("https://" + "a" * 64 + ".com/", "invalid hostname"),
         ("https://ex ample.com/", "whitespace"),
         ("https://ex\nample.com/", "control characters"),
         ("\thttps://example.com/", "whitespace"),

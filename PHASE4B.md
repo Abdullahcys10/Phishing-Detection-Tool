@@ -97,7 +97,7 @@ The original engine is retrievable from Git commit `399d9e7acc0e9e7186e6542ee514
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-The first command produces feature counts and the complete candidate grid under `results/evaluation/phase4b/`. The second writes paired predictions by source record, point-by-point score distributions, coverage, group-weighted flag rates, error combinations, source hashes, and metrics under `validation/`. No submitted URL is opened or resolved.
+The first command produces feature counts and the complete candidate grid under `results/evaluation/phase4b/`. The second writes paired predictions by source record, point-by-point score distributions, coverage, group-weighted flag rates, error combinations, source hashes, and metrics under `validation/`. Each stage stops if its results already exist. Use `--output` with a fresh folder to repeat a run. No submitted URL is opened or resolved.
 
 For the next independent evaluation, freeze this revision, weights, cutoffs, and the FPR target in advance. Obtain a separately collected, preferably later-dated labeled corpus with ordinary deep links, redirects, local-language names, and realistic legitimate traffic. Retain collection dates and provenance. Map its original labels explicitly into columns `URL,label` with phishing = 0. Run both fixed profiles once:
 

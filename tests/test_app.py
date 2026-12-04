@@ -97,7 +97,9 @@ def test_dashboard_renders_the_existing_engine_result(dashboard, monkeypatch, ur
     assert dashboard.get("progress")[0].value == expected["risk_score"]
     markdown = [element.value for element in dashboard.markdown]
     assert f":{color}-badge[{expected['risk_level']}]" in markdown
-    assert any(caption.value == "Even a Low Risk URL can be unsafe." for caption in dashboard.caption)
+    low_risk = expected["risk_level"] == "Low Risk"
+    assert any("does not mean the website is safe" in info.value for info in dashboard.info) == low_risk
+    assert any("does not prove" in caption.value for caption in dashboard.caption) != low_risk
 
     text = [element.value for element in dashboard.text]
     for rule in expected["triggered_rules"]:
@@ -210,6 +212,21 @@ def test_repeated_submissions_after_clear_use_only_the_new_input(dashboard):
         assert "analysis" not in dashboard.session_state
         assert not dashboard.metric and not dashboard.error and not dashboard.code
         assert any(heading.value == "Risk scale" for heading in dashboard.subheader)
+
+
+def test_invisible_characters_are_shown_as_codes_without_changing_the_analysis(dashboard):
+    url = "https://example.com/‮gpj.exe​"
+    _submit(dashboard, url)
+
+    assert dashboard.code[0].value == "https://example.com/[U+202E]gpj.exe[U+200B]"
+    assert "/[U+202E]gpj.exe[U+200B]" in [element.value for element in dashboard.expander[0].text]
+    assert "invisible characters" in dashboard.warning[0].value
+    assert dashboard.session_state["analysis"] == detector.analyze_url(url)
+    assert dashboard.session_state["analysis"]["url"] == url
+
+    _submit(dashboard, "https://example.com/café/مرحبا")
+    assert dashboard.code[0].value == "https://example.com/café/مرحبا"
+    assert not dashboard.warning
 
 
 def test_submitted_markup_and_url_values_are_rendered_literally(dashboard):

@@ -107,6 +107,12 @@ The full suite includes Phase 4 tests for preprocessing, grouped sampling, metri
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
+This runs `tests/` only. Run the archived Phase 4H tests separately, in a workspace that has the local evaluation archive:
+
+```powershell
+.\.venv\Scripts\python.exe -B -m pytest -q -p no:cacheprovider results\evaluation\phase4h\test_reproduce.py
+```
+
 The suite checks parsing, each rule, benign keyword and encoding patterns, combined scores, classification boundaries, and CLI output. It verifies that a fresh process can parse a domain with DNS and network calls blocked and suffix caching disabled. The Streamlit AppTest tests exercise form submission, engine integration, result rendering, errors, and reset.
 
 ## Known limitations

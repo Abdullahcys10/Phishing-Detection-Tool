@@ -184,19 +184,29 @@ def main() -> None:
     parser.add_argument("--dataset", type=Path)
     parser.add_argument("--reference", type=Path, default=DATASET,
                         help="Original PhiUSIIL CSV for external group-overlap screening.")
+    parser.add_argument("--output", type=Path, default=OUTPUT)
     args = parser.parse_args()
     if args.stage == "external" and not args.dataset:
         parser.error("External evaluation requires --dataset with URL,label columns (0 = phishing).")
     dataset = args.dataset or DATASET
+    if args.stage == "explore":
+        results = [args.output / "candidates.csv", args.output / "discovery_counts.csv"]
+    elif args.stage == "validation":
+        results = [args.output / "validation"]
+    else:
+        results = [args.output / ("external-" + fingerprint(dataset)[:16])]
+    for path in results:
+        if path.exists():
+            parser.error(f"Results already exist at {path}. Choose a fresh --output directory.")
     if args.stage == "external":
         rows, audit = independent_rows(dataset, args.reference)
-        compare(rows, OUTPUT / ("external-" + fingerprint(dataset)[:16]), "external", dataset, audit)
+        compare(rows, results[0], "external", dataset, audit)
     else:
         rows = development_rows(dataset, args.stage)
         if args.stage == "explore":
-            explore(rows, OUTPUT)
+            explore(rows, args.output)
         else:
-            compare(rows, OUTPUT / "validation", "development validation", dataset, {"outer_seed": 42})
+            compare(rows, results[0], "development validation", dataset, {"outer_seed": 42})
 
 
 if __name__ == "__main__":

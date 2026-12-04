@@ -6,7 +6,6 @@ from importlib.metadata import version
 import json
 from pathlib import Path
 import platform
-from tempfile import TemporaryDirectory
 
 import pandas as pd
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_score, recall_score
@@ -14,6 +13,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precisio
 from dataset_utils import assign_partitions, load_dataset, select_sample
 from detector import analyze_url_baseline as analyze_url
 from evaluation_figures import save_figures
+from output_utils import staging_directory
 
 
 DATASET = Path("datasets/raw/PhiUSIIL_Phishing_URL_Dataset.csv")
@@ -203,8 +203,7 @@ def run(dataset: Path, output: Path, per_class: int | None = 2000, seed: int = 4
                            "dataset_utils.py", "evaluation_figures.py")},
     }
     output.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=output) as temp:
-        stage = Path(temp)
+    with staging_directory(output) as stage:
         audit.to_csv(stage / "removed_records.csv", index=False, columns=["source_record", "reason"])
         rejected.to_csv(stage / "validation_rejections.csv", index=False,
                         columns=["source_record", "label", "partition", "validation_error"])

@@ -7,13 +7,13 @@ from importlib.resources import files
 import json
 from pathlib import Path
 import platform
-from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
 import pandas as pd
 
 from dataset_utils import assign_partitions, load_dataset
 from evaluate import DATASET, fingerprint
+from output_utils import staging_directory
 import phase4b
 from phase4c_report import write_report
 from phase4c_sources import medlineplus_rows, phishtank_rows, snapshot
@@ -26,9 +26,9 @@ FROZEN = {
     "detector.py": "5cef583ffb17f83b55a1d1d03332532f336eb736b84ff07954de5b9fe865527d",
     "config.py": "e3cb82fb30e584af218679c904f3fe007bbc160904cd482de533fca207436c8a",
     "url_features.py": "104475746683fa968b4f74203957ab0912c44d4ee4ddd5122e2cb5cba4e9bc14",
-    "phase4b.py": "58e8a36811654bc09b4c6630247b9e321e23e4154123201f10f61152f74c0eca",
+    "phase4b.py": "e0b15e155eddb7ac71debb7991569f759f1e33bb56827500ffb2bd1c34e6ae02",
     "dataset_utils.py": "9c2e8060ee69e823a4f6155a9ec54df9a51671d79088636588203f81895a5885",
-    "evaluate.py": "f760f0b395a1b387cee6aecbc5d326d7ae35043f33e58c0a196d40cc2ad798a5",
+    "evaluate.py": "a9fce07730a391df639ee61905127c08f5d5c986c00c13faf1d18e6a60ebddc4",
 }
 PSL_HASH = "b69315c085d53972724b8f2df111ffc329b0c84fe0a47d62c8c91655cc774a38"
 TARGET = 1000
@@ -138,8 +138,8 @@ def run(folder, reference, destination):
     final = destination / run_id
     if final.exists():
         raise FileExistsError(f"This evaluated run already exists: {final}")
-    with TemporaryDirectory(dir=destination) as temp:
-        out = Path(temp) / "run"
+    with staging_directory(destination) as temp:
+        out = temp / "run"
         out.mkdir()
         dataset = out / "selected.csv"
         selection.to_csv(dataset, index=False)

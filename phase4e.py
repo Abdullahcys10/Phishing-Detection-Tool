@@ -8,7 +8,6 @@ import json
 from pathlib import Path
 import platform
 import re
-from tempfile import TemporaryDirectory
 from urllib.parse import unquote
 
 import pandas as pd
@@ -17,6 +16,7 @@ from config import HIGH_RISK_SCORE_THRESHOLD, SUSPICIOUS_SCORE_THRESHOLD
 from dataset_utils import assign_partitions
 from detector import CONSONANTS, SETTINGS, TRANSITIONS
 from evaluate import DATASET, fingerprint
+from output_utils import staging_directory
 import phase4c
 from phase4c_sources import medlineplus_rows, phishtank_rows, snapshot, timestamp
 from phase4d_validate import score
@@ -163,8 +163,8 @@ def run(folders, destination, reference=DATASET, prior=PRIOR, published_after=No
     if final.exists():
         raise FileExistsError(f"Existing result {final}. Use --output to replay elsewhere.")
     destination.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=destination) as temp:
-        out = Path(temp) / "run"
+    with staging_directory(destination) as temp:
+        out = temp / "run"
         out.mkdir()
         ledger.drop(columns="URL").to_csv(out / "ledger.csv", index=False)
         sample = ledger.loc[ledger.cohort.ne("excluded")].copy()

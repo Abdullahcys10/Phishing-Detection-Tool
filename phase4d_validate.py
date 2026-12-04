@@ -5,13 +5,13 @@ from dataclasses import asdict
 import json
 from math import sqrt
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 import pandas as pd
 
 from config import RULE_WEIGHTS
 from detector import SETTINGS, analyze_url, analyze_url_baseline, analyze_url_phase4b
 from evaluate import DATASET, fingerprint, metrics
+from output_utils import staging_directory
 from phase4b import development_rows, inner_partition, PHIUSIIL_HASH
 from phase4c import check_freeze
 from phase4d_explore import OUTPUT
@@ -104,8 +104,8 @@ def validate(discovery, out, archive):
                    common_support_metrics=metric_table(frame.loc[frame.common]),
                    paired_change_30={name: paired_gain(frame, label) for label, name in ((0, "recall"), (1, "fpr"))})
     out.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(dir=out.parent) as temp:
-        work = Path(temp) / "validation"
+    with staging_directory(out.parent) as temp:
+        work = temp / "validation"
         work.mkdir()
         frame.to_csv(work / "paired_records.csv", index=False)
         frame.groupby(["profile", "label", "risk_level", "risk_score"], dropna=False).size().rename(

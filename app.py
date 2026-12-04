@@ -17,7 +17,10 @@ _RISK_COLORS: dict[str, Literal["green", "orange", "red"]] = {
     "Suspicious": "orange",
     "High Risk": "red",
 }
-_LOW_RISK_NOTE = "Even a Low Risk URL can be unsafe."
+_LOW_RISK_NOTE = (
+    "Low Risk does not mean the website is safe. It means few warning signs were found in the URL text."
+)
+_FLAGGED_NOTE = "The score counts warning signs in the URL text. It does not prove the website is malicious."
 
 
 def _clear() -> None:
@@ -42,9 +45,14 @@ def _show_risk_scale() -> None:
         st.caption(_LOW_RISK_NOTE)
 
 
+def _reveal(text: str) -> str:
+    """Show invisible characters, such as text-direction controls, as codes like [U+202E]."""
+    return "".join(char if char.isprintable() else f"[U+{ord(char):04X}]" for char in text)
+
+
 def _show_field(label: str, value: str | int | None) -> None:
     st.markdown(f"**{label}**")
-    st.text("—" if value is None or value == "" else str(value), width="stretch")
+    st.text("—" if value is None or value == "" else _reveal(str(value)), width="stretch")
 
 
 def _show_details(result: URLAnalysis) -> None:
@@ -86,7 +94,12 @@ def _show_analysis(result: URLAnalysis) -> None:
     with st.container(border=True, key=f"result-{color}"):
         st.subheader("Analysis result")
         st.markdown("**Submitted URL**")
-        st.code(result["url"] or "", language=None, wrap_lines=True)
+        url = result["url"] or ""
+        shown_url = _reveal(url)
+        st.code(shown_url, language=None, wrap_lines=True)
+        if shown_url != url:
+            st.warning("This URL contains invisible characters, shown here as [U+…] codes. "
+                       "The original URL was scored unchanged.")
         score_column, level_column, rules_column = st.columns(3)
         score_column.metric("Risk score", f"{score}/{MAX_RISK_SCORE}")
         with level_column:
@@ -94,7 +107,10 @@ def _show_analysis(result: URLAnalysis) -> None:
             st.badge(level, color=color)
         rules_column.metric("Triggered rules", len(rules))
         st.progress(score)
-        st.caption(_LOW_RISK_NOTE)
+        if level == "Low Risk":
+            st.info(_LOW_RISK_NOTE)
+        else:
+            st.caption(_FLAGGED_NOTE)
 
     if rules:
         st.subheader("Triggered rules")

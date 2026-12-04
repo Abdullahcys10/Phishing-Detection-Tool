@@ -1,6 +1,6 @@
 # Final IEEE paper reference package
 
-**CYS 502 Phishing URL Detection Tool ? Final standalone Phase 4D (R01?R10)**
+**CYS 502 Phishing URL Detection Tool — Final standalone Phase 4D (R01–R10)**
 **Verified repository reference, November 24, 2026.** This package consolidates existing source and documentation with the new Phase 4H measurements. It is a reference for writing the paper, not a claim that dataset labels establish current website safety. No detector, GUI, source dataset, or historical evaluation artifact was changed. No training, tuning, URL visits, commit, or push occurred.
 
 ## 1. Final architecture and component responsibilities
@@ -9,7 +9,7 @@ Both user interfaces call `detector.analyze_url(url)` with default settings. The
 
 | Component | Verified responsibility |
 |---|---|
-| [app.py](../app.py) | Streamlit form, Analyze/Clear actions, score and classification display, triggered rule explanations, parsed URL details, and session reset. Imports the final Phase 4D API directly. Displays ?Phase 4D ? Final engine ? Offline analysis?. |
+| [app.py](../app.py) | Streamlit form, Analyze/Clear actions, score and classification display, triggered rule explanations, parsed URL details, and session reset. Imports the final Phase 4D API directly. Displays “Phase 4D · Final engine · Offline analysis”. |
 | [detector.py](../detector.py) | Canonical production `analyze_url()` and CLI, rule functions R01–R10, structured result types, score summation and capping, and classification. Also exposes the original baseline and Phase 4B profiles for historical replay. |
 | [url_features.py](../url_features.py) | Input validation, HTTP(S) parsing, IDNA hostname normalization, IP recognition, suffix-based registrable-domain extraction, ordered query pairs, and immutable URL features. |
 | [config.py](../config.py) | R01–R10 weights, keyword and brand reference sets, structural and sequence thresholds, score cap, and 30/60 classification thresholds. |
@@ -24,7 +24,7 @@ Accepted input requires an explicit HTTP(S) scheme and a valid hostname. Surroun
 
 The JSON-compatible result includes URL, scheme, hostname, registered domain, subdomain, TLD, path, query, query parameters, length, score, risk level, triggered rules, rules checked and error. Each triggered rule carries `rule_id`, `name`, `weight` and `explanation`. The GUI renders submitted URLs and decoded query values as literal text. Invalid submission replaces an earlier result; Clear resets the input and result/error.
 
-## 2. Complete final R01?R10 rules
+## 2. Complete final R01–R10 rules
 
 The following are implementation conditions, not claims that each pattern independently proves phishing. Each rule contributes its weight at most once, even if several of its internal conditions match.
 
@@ -38,7 +38,7 @@ The following are implementation conditions, not claims that each pattern indepe
 | R06 | Suspicious URL Characters | 25 | Any of: authority has an `@` user-information separator; path contains a literal backslash; path matches the case-insensitive encoded separator/control pattern below; or path/query has `%` not followed by two hexadecimal digits. A well-formed encoded character in a query alone does not satisfy the encoded-path condition. |
 | R07 | Possible Brand Impersonation | 20 | A configured brand is an entire hyphen-delimited token of the registrable label and the registered domain is outside that brand's reference set. Also checks the label before a recognized reserved suffix. Punycode registrable labels are excluded; arbitrary path, query and subdomain brand appearances do not satisfy this rule. |
 | R08 | Internationalized Domain | 5 | Original hostname contains non-ASCII text, or a normalized hostname label begins with `xn--`. |
-| R09 | Unusual Domain Label Structure | 30 | A recognized registered-domain label, excluding Punycode, satisfies either: **length ?16 and at least two hyphens**; or **at least four digits, digits occupy ?25% of label positions, and at least one letter is present**. Both conditions together still add only 30 points. |
+| R09 | Unusual Domain Label Structure | 30 | A recognized registered-domain label, excluding Punycode, satisfies either: **length ≥16 and at least two hyphens**; or **at least four digits, digits occupy ≥25% of label positions, and at least one letter is present**. Both conditions together still add only 30 points. |
 | R10 | Unusual Domain Label Sequences | 30 | A recognized ASCII registered-domain label, excluding Punycode, is entirely numeric with **at least six digits**; or has **at least three adjacent letter/digit transitions**; or contains **at least seven consecutive ASCII consonants excluding y**. The rule contributes nothing when R09 already triggers on that label. |
 
 R04's configured vocabulary is exactly `verify`, `account`, `password`, `login`, and `update`. Whole-word tokenization uses Python's `[^\W_]+` regular expression: underscores and punctuation separate words; concatenated strings are not automatically decomposed. Path decoding uses `urllib.parse.unquote()`, not query parsing.
@@ -49,9 +49,9 @@ R06's exact case-insensitive encoded-path expression is:
 %(?:25)?(?:2f|5c|0[0-9a-f]|1[0-9a-f]|7f)
 ```
 
-It covers encoded slash/backslash and ASCII controls `%00`?`%1F`/`%7F`, including the corresponding `%25...` forms. Its malformed-percent expression is `%(?![0-9a-f]{2})`, also case-insensitive, applied to path and query. These are the implemented finite patterns, not a complete URL-obfuscation detector.
+It covers encoded slash/backslash and ASCII controls `%00`–`%1F`/`%7F`, including the corresponding `%25...` forms. Its malformed-percent expression is `%(?![0-9a-f]{2})`, also case-insensitive, applied to path and query. These are the implemented finite patterns, not a complete URL-obfuscation detector.
 
-R07's reference map is exactly `apple ? apple.com`, `google ? google.com`, `microsoft ? microsoft.com`, and `paypal ? paypal.com`. Recognized reserved suffixes are `example`, `test`, `invalid`, and `localhost`. A legitimate brand-related domain outside this small map can trigger the rule.
+R07's reference map is exactly `apple → apple.com`, `google → google.com`, `microsoft → microsoft.com`, and `paypal → paypal.com`. Recognized reserved suffixes are `example`, `test`, `invalid`, and `localhost`. A legitimate brand-related domain outside this small map can trigger the rule.
 
 R09 and R10 operate on the registrable label outside the public/private suffix, rather than subdomains, paths, or queries. IPs and unresolved registrable-domain boundaries cannot trigger them. R10 letter/digit transitions are between adjacent `[a-z]` and `[0-9]` characters in either direction; hyphens interrupt adjacency. Its consonant set is `bcdfghjklmnpqrstvwxz`. Default `SequenceSettings` is `numeric_length=6`, `letter_digit_transitions=3`, `consonant_run=7`, `weight=30`. R09-before-R10 precedence prevents double counting two correlated descriptions of the same label.
 
@@ -63,9 +63,9 @@ For a valid input, the score is `min(100, sum(weight of each triggered rule))`, 
 
 | Score | Displayed classification | Primary decision at 30 | Secondary decision at 60 |
 |---|---|---|---|
-| 0?29 | Low Risk | Unflagged | Unflagged |
-| 30?59 | Suspicious | Flagged | Unflagged |
-| 60?100 | High Risk | Flagged | Flagged |
+| 0–29 | Low Risk | Unflagged | Unflagged |
+| 30–59 | Suspicious | Flagged | Unflagged |
+| 60–100 | High Risk | Flagged | Flagged |
 | Invalid input | Error; no classification | Excluded from scored metrics; counted against coverage | Same handling |
 
 Phishing is the metric-positive class. TP/FN count flagged/unflagged actual phishing; FP/TN count flagged/unflagged actual legitimate records. Accuracy is `(TP+TN)/N`; precision `TP/(TP+FP)`; recall `TP/(TP+FN)`; F1 `2TP/(2TP+FP+FN)`; FPR `FP/(FP+TN)`; FNR `FN/(FN+TP)`. N is successfully scored records, and coverage is scored/selected. A zero denominator is undefined. With actual positives but zero alerts, recall and F1 are zero while precision is undefined. CSV rates are fractions; paper tables display percentages rounded to two decimals.
@@ -139,7 +139,7 @@ The PhishVN datasheet notes that source-positive labels can denote broader anti-
 
 All **8,392 selected records** were scored with the unchanged ten-rule engine. Coverage is **100% in every cohort** under its stated input policy. The four datasets are reported separately and are not pooled into a single headline metric.
 
-### Main comparison: primary cutoff ?30
+### Main comparison: primary cutoff ≥30
 
 | Cohort | N | Phishing | Legitimate | TP | TN | FP | FN | Accuracy | Precision | Recall | F1 | FPR | FNR |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -148,7 +148,7 @@ All **8,392 selected records** were scored with the unchanged ten-rule engine. C
 | Phase 4E | 1260 | 260 | 1000 | 161 | 998 | 2 | 99 | 91.98% | 98.77% | 61.92% | 76.12% | 0.20% | 38.08% |
 | PhishVN 2026 core | 4332 | 487 | 3845 | 71 | 3825 | 20 | 416 | 89.94% | 78.02% | 14.58% | 24.57% | 0.52% | 85.42% |
 
-### Secondary comparison: cutoff ?60
+### Secondary comparison: cutoff ≥60
 
 | Cohort | N | Phishing | Legitimate | TP | TN | FP | FN | Accuracy | Precision | Recall | F1 | FPR | FNR |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|

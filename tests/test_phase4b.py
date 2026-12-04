@@ -69,6 +69,25 @@ def test_outer_and_inner_domain_groups_are_disjoint(monkeypatch):
         assert len(discovery) + len(validation) == outer.partition.eq("development").sum()
 
 
+@pytest.mark.parametrize("stage", ["explore", "validation", "external"])
+def test_every_stage_refuses_to_overwrite_existing_results(monkeypatch, capsys, stage):
+    with TemporaryDirectory() as directory:
+        dataset = Path(directory) / "new.csv"
+        dataset.write_text("URL,label", encoding="utf-8")
+        external = "external-" + phase4b.fingerprint(dataset)[:16]
+        archive = Path(directory) / {"explore": "candidates.csv", "validation": "validation/paired_records.csv",
+                                     "external": f"{external}/paired_records.csv"}[stage]
+        archive.parent.mkdir(exist_ok=True)
+        archive.write_text("archived", encoding="utf-8")
+        for name in ("development_rows", "independent_rows"):
+            monkeypatch.setattr(phase4b, name, lambda *args: pytest.fail("Evaluation started"))
+        monkeypatch.setattr("sys.argv", ["phase4b.py", stage, "--dataset", str(dataset), "--output", directory])
+        with pytest.raises(SystemExit) as stopped:
+            phase4b.main()
+        assert stopped.value.code == 2 and "already exist" in capsys.readouterr().err
+        assert archive.read_text(encoding="utf-8") == "archived"
+
+
 def test_external_corpus_overlap_and_paired_comparison(monkeypatch):
     with TemporaryDirectory() as directory:
         folder = Path(directory)
