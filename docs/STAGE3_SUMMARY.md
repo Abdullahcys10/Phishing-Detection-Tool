@@ -26,7 +26,7 @@ Acceptance required at least 3 percentage points more recall, with a confidence 
 - Criteria, variants, weights and the eight-brand list were written down before scoring.
 - A rule had to gain recall in at least two phishing sources.
 - Every configuration was logged, including failures.
-- Validation data was never scored, and no final test data was collected.
+- No Stage 3 experiment scored the validation data, and no final test data was collected. Section 6 describes scoring outside Stage 3.
 
 ## 3. Additional legitimate URLs
 
@@ -63,6 +63,7 @@ No tested combination reached the required gain within the false-positive limits
 - **Not independent.** The development sources influenced earlier rules, and no validation or final test was run.
 - **Labels came from the publishers.** They were not checked individually, and some listed sites may since have been hijacked.
 - **The Round 2 FPR is a stress measure.** The baseline's 4.78% is not an everyday rate, because one sampling category closely matches what rule R09 flags. On Round 1 data the baseline FPR was 0.98%, with an upper bound of 1.19%. That already exceeds the 1% criterion, and rules that only add points cannot lower it.
+- **Some reserved URLs were scored outside Stage 3.** The later CompPhish evaluation inadvertently scored 80 Stage 3 validation URLs and 245 held-out PhiUSIIL URLs with the frozen detector. Nothing was tuned on them. Separately, all 6,000 PhiUSIIL URLs in the validation data had been scored in Phases 4B and 4D, before Stage 3.
 - **Coverage is uneven.** Wikidata favors notable organizations, the federal index covers only the United States, and there were no homograph examples.
 - **Some analysis choices followed earlier results.** The Round 2 data and category limit were designed after Round 1, and several descriptive checks were added after Round 2 was scored. The log lists them.
 - **Prior exposure.** During an earlier audit, one missed phishing URL with a misspelled Amazon name in its subdomain was seen. The brand rules are general, but this may have influenced them.

@@ -185,3 +185,16 @@ Reproduce with `python stage3_round2.py --output <fresh folder>`. The raw lists 
 **Decided after seeing Round 2 results:** the stricter login pattern, the cross-source check (required by the protocol but missing from the first run), the run without the category limit, the all-variants ceiling, the count of test and staging hostnames, and the recount without repeated URLs. All are descriptive. None changed a selection or the outcome.
 
 **Line endings.** The recorded hashes are for files with LF endings. `.gitattributes` fixes these for Python files only, so a new Windows checkout may convert `STAGE3_PROTOCOL.md` and `STAGE3_ROUND2.md` to CRLF and change their hashes. The guard on the one-time validation run would then refuse to start until LF endings are restored.
+
+## Correction after closure (December 4, 2026)
+
+**During Stage 3:** no experiment scored the validation partition. The statements above describe that period and are unchanged.
+
+**After Stage 3:** the separate CompPhish evaluation inadvertently scored 325 reserved URLs with the frozen detector, because they also appear in CompPhish:
+
+- 80 URLs in the Stage 3 validation partition (26 phishing, 54 legitimate), 0.5% of its rows. Leave them out of any future validation run.
+- 245 legitimate URLs in PhiUSIIL's unscored held-out data.
+
+No experimental rule was run on them, and nothing was tuned. The comprehensive evaluation did not score them again.
+
+**Before Stage 3:** all 6,000 PhiUSIIL URLs in the validation partition had already been scored in Phases 4B and 4D, when R09 and R10 were developed. They were held back from the Stage 3 experiments but are not unseen data.
