@@ -131,7 +131,7 @@ def main() -> None:
     st.html(_STYLESHEET)
 
     with st.container(key="intro"):
-        st.caption("Phase 4D · Final engine · Offline analysis")
+        st.caption("Offline analysis")
         st.title(_TITLE, anchor=False)
         st.markdown("Check a URL for phishing indicators with explainable, rule-based analysis.")
 
